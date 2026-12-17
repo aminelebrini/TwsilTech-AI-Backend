@@ -1,0 +1,55 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Gestionnaire Logistique" as Gestionnaire
+actor "Client Expéditeur" as Client
+actor "Destinataire" as Destinataire
+actor "Livreur" as Livreur
+actor "LLM REST API\n(External)" as LLM <<system>>
+
+rectangle "Smart Delivery Management System (SDMS)" {
+  usecase "Gérer les zones et livreurs\n(CRUD)" as UC1
+  usecase "Gérer les clients et colis\n(CRUD)" as UC2
+  usecase "Affecter un colis à un livreur" as UC3
+  usecase "Filtrer, trier et paginer les colis" as UC4
+  usecase "Rechercher par mot-clé\n(colis, client, livreur)" as UC5
+  usecase "Consulter l'historique complet" as UC6
+
+  usecase "Créer une demande de livraison" as UC7
+  usecase "Consulter ses colis\n(en cours / livrés)" as UC8
+
+  usecase "Suivre un colis via numéro de suivi" as UC9
+  usecase "Consulter l'historique d'un colis" as UC10
+
+  usecase "Consulter les colis assignés\n(par priorité et zone)" as UC11
+  usecase "Mettre à jour le statut d'un colis" as UC12
+  usecase "Fournir preuve de livraison" as UC13
+
+  usecase "Poser une question au Chatbot\n(services / réception / suivi)" as UC14
+}
+
+Gestionnaire --> UC1
+Gestionnaire --> UC2
+Gestionnaire --> UC3
+Gestionnaire --> UC4
+Gestionnaire --> UC5
+Gestionnaire --> UC6
+
+Client --> UC7
+Client --> UC8
+Client --> UC9
+Client --> UC14
+
+Destinataire --> UC9
+Destinataire --> UC10
+Destinataire --> UC14
+
+Livreur --> UC11
+Livreur --> UC12
+
+UC12 ..> UC13 : <<include>>\n(si statut = LIVRAISON)
+UC3 ..> UC1 : <<extend>>\n(vérifier même zone)
+UC14 --> LLM : <<httpx>>
+@enduml

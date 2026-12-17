@@ -1,0 +1,88 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide circle
+
+enum StatutColis {
+  CREATION
+  COLLECTE
+  STOCKAGE
+  TRANSIT
+  LIVRAISON
+}
+
+enum PrioriteColis {
+  BASSE
+  NORMALE
+  HAUTE
+  URGENTE
+}
+
+class Zone {
+  +id : int <<PK>>
+  +nom : str
+  +code_postal : str
+}
+
+class Livreur {
+  +id : int <<PK>>
+  +nom : str
+  +prenom : str
+  +telephone : str
+  +vehicule : str
+  +id_zone : int <<FK>>
+}
+
+class ClientExpediteur {
+  +id : int <<PK>>
+  +nom : str
+  +prenom : str
+  +email : str
+  +telephone : str
+  +adresse : str
+}
+
+class Destinataire {
+  +id : int <<PK>>
+  +nom : str
+  +prenom : str
+  +email : str
+  +telephone : str
+  +adresse : str
+}
+
+class Colis {
+  +id : int <<PK>>
+  +numero_suivi : str <<UNIQUE>>
+  +description : str
+  +poids : float
+  +statut : StatutColis
+  +priorite : PrioriteColis
+  +ville_destination : str
+  +id_livreur : int <<FK, nullable>>
+  +id_client_expediteur : int <<FK>>
+  +id_destinataire : int <<FK>>
+  +id_zone : int <<FK>>
+  +chemin_preuve_livraison : str <<nullable>>
+  +date_creation : datetime
+}
+
+class HistoriqueLivraison {
+  +id : int <<PK>>
+  +id_colis : int <<FK>>
+  +statut : StatutColis
+  +date_changement : datetime
+  +commentaire : str
+}
+
+Zone "1" -- "0..*" Livreur : couvre >
+Zone "1" -- "0..*" Colis : rattache >
+Livreur "0..1" -- "0..*" Colis : livre >
+ClientExpediteur "1" -- "0..*" Colis : expédie >
+Destinataire "1" -- "0..*" Colis : reçoit >
+Colis "1" *-- "1..*" HistoriqueLivraison : trace >
+
+Colis ..> StatutColis
+Colis ..> PrioriteColis
+HistoriqueLivraison ..> StatutColis
+@enduml
