@@ -34,9 +34,42 @@ TawsilTech AI est un système de gestion des livraisons (SDMS). Le backend expos
 - Gestion des clients, destinataires, colis, livreurs et zones.
 - Affectation des colis et mise à jour de leur statut.
 - Consultation du suivi et de l'historique des colis.
-- Endpoint de chatbot connecté à un fournisseur compatible avec l'API OpenAI Chat Completions.
+- Chatbot connecté à un fournisseur compatible avec l'API OpenAI Chat Completions.
 - API REST documentée automatiquement avec FastAPI.
 - Accès à PostgreSQL et gestion du schéma avec Alembic.
+
+### Chatbot LLM
+
+L'API expose `POST /chatbot/` pour envoyer un message au modèle configuré. Cette route nécessite un jeton Bearer valide, obtenu via `POST /auth/login`. Le message doit contenir entre 1 et 4 000 caractères ; les espaces de début et de fin sont supprimés.
+
+```http
+POST /chatbot/
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{
+  "message": "Comment suivre mon colis ?"
+}
+```
+
+Réponse :
+
+```json
+{
+  "reply": "Pour suivre votre colis, utilisez son numéro de suivi..."
+}
+```
+
+Le backend transmet le message au fournisseur avec le modèle spécifié et sans activer le streaming. Chaque requête est indépendante : l'historique de conversation n'est pas conservé ni transmis. Si le fournisseur est indisponible ou renvoie une réponse invalide, l'API répond avec le statut `502 Bad Gateway`.
+
+Configurez le fournisseur dans le `.env` du backend :
+
+| Variable | Description |
+| --- | --- |
+| `LLM_API_URL` | URL complète de l'endpoint compatible Chat Completions |
+| `LLM_API_KEY` | Clé d'accès au fournisseur |
+| `LLM_MODEL` | Identifiant du modèle à utiliser |
+| `LLM_TIMEOUT_SECONDS` | Délai maximal d'attente en secondes (15 par défaut) |
 
 ### Interface Web
 
@@ -80,7 +113,7 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Modifiez `.env` et renseignez au minimum une URL PostgreSQL valide, une `SECRET_KEY` d'au moins 32 caractères, ainsi que `LLM_API_URL`, `LLM_API_KEY` et `LLM_MODEL`. L'URL doit pointer vers un endpoint compatible avec Chat Completions. Les paramètres et valeurs d'exemple sont décrits dans [.env.example](.env.example).
+Modifiez `.env` et renseignez au minimum une URL PostgreSQL valide, une `SECRET_KEY` d'au moins 32 caractères, ainsi que `LLM_API_URL`, `LLM_API_KEY` et `LLM_MODEL`. L'URL doit pointer vers un endpoint compatible avec Chat Completions. `LLM_TIMEOUT_SECONDS` est facultatif et vaut 15 secondes par défaut. Les paramètres et valeurs d'exemple sont décrits dans [.env.example](.env.example).
 
 Appliquez les migrations puis lancez l'API :
 
