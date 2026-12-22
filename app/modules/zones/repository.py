@@ -1,43 +1,64 @@
+from sqlalchemy import or_
+from sqlalchemy.orm import Session
+
 from app.modules.zones.models import Zone
+from app.modules.zones.schemas import SortOrder, ZoneSortField
+
+SORT_COLUMNS = {
+    "id": Zone.id,
+    "nom": Zone.nom,
+    "code_postal": Zone.code_postal,
+}
 
 
 class ZoneRepository:
-    def __init__(self, db):
+    def __init__(self, db: Session):
         self.db = db
 
-    def create(self, zone_data):
-        self.db.add(zone_data)
-        self.db.commit()
-        self.db.refresh(zone_data)
-        return zone_data
-
-    def get_all(self):
-        return self.db.query(Zone).all()
-
-    def get(self, zone_id):
-        return self.db.query(Zone).filter(Zone.id == zone_id).first()
-
-    def update(self , zone_id, zone_data):
-        zone = self.get(zone_id)
-
-        if not zone:
-            return None
-
-        for key, value in zone_data.items():
-            setattr(zone, key, value)
-
+    def create(self, zone: Zone) -> Zone:
+        self.db.add(zone)
         self.db.commit()
         self.db.refresh(zone)
-
         return zone
 
-    def delete(self, zone_id):
-        zone = self.get(zone_id)
+    def get_all(
+        self,
+        skip: int = 0,
+        limit: int = 10,
+        search: str | None = None,
+        sort_by: ZoneSortField = "id",
+        sort_order: SortOrder = "asc",
+    ) -> tuple[list[Zone], int]:
+        query = self.db.query(Zone)
+        if search:
+            pattern = f"%{search}%"
+            query = query.filter(
+                or_(
+                    Zone.nom.ilike(pattern),
+                    Zone.code_postal.ilike(pattern),
+                )
+            )
+        total = query.count()
+        sort_column = SORT_COLUMNS[sort_by]
+        order_expr = sort_column.asc() if sort_order == "asc" else sort_column.desc()
+        items = (
+            query.order_by(order_expr, Zone.id.asc())
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+        return items, total
 
-        if not zone:
-            return None
+    def get(self, zone_id: int) -> Zone | None:
+        return self.db.query(Zone).filter(Zone.id == zone_id).first()
 
+    def update(self, zone: Zone, zone_data: dict[str, object]) -> Zone:
+        for key, value in zone_data.items():
+            setattr(zone, key, value)
+        self.db.commit()
+        self.db.refresh(zone)
+        return zone
+
+    def delete(self, zone: Zone) -> None:
         self.db.delete(zone)
         self.db.commit()
-
-        return zone

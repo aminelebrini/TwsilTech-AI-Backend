@@ -1,39 +1,40 @@
 from app.modules.livreurs.models import Livreur
-from app.modules.livreurs.schemas import LivreurCreate , LivreurResponse, LivreurUpdate
+from app.modules.livreurs.schemas import (
+    LivreurCreate,
+    LivreurPage,
+    LivreurResponse,
+    LivreurUpdate,
+)
 
-def to_livreur_entity(livreur: LivreurCreate):
+
+def to_livreur_entity(livreur: LivreurCreate) -> Livreur:
     return Livreur(
         nom=livreur.nom,
         prenom=livreur.prenom,
-        email=livreur.email,
+        email=str(livreur.email).casefold(),
         telephone=livreur.telephone,
         vehicule=livreur.vehicule,
-        zone_id=livreur.zone_id
+        zone_id=livreur.zone_id,
     )
 
-def to_livreur_update_dict(livreur: LivreurUpdate):
-    update_data = {}
-    if livreur.nom is not None:
-        update_data["nom"] = livreur.nom
-    if livreur.prenom is not None:
-        update_data["prenom"] = livreur.prenom
-    if livreur.email is not None:
-        update_data["email"] = livreur.email
-    if livreur.telephone is not None:
-        update_data["telephone"] = livreur.telephone
-    if livreur.vehicule is not None:
-        update_data["vehicule"] = livreur.vehicule
-    if livreur.zone_id is not None:
-        update_data["zone_id"] = livreur.zone_id
-    return update_data
 
-def to_livreur_response(livreur: Livreur):
-    return LivreurResponse(
-        id=livreur.id,
-        nom=livreur.nom,
-        prenom=livreur.prenom,
-        email=livreur.email,
-        telephone=livreur.telephone,
-        vehicule=livreur.vehicule,
-        zone_id=livreur.zone_id
+def to_livreur_update_dict(livreur: LivreurUpdate) -> dict[str, object]:
+    fields = livreur.model_dump(exclude_unset=True, exclude_none=True)
+    if "email" in fields and isinstance(fields["email"], str):
+        fields["email"] = fields["email"].casefold()
+    return fields
+
+
+def to_livreur_response(livreur: Livreur) -> LivreurResponse:
+    return LivreurResponse.model_validate(livreur)
+
+
+def to_livreur_page(
+    items: list[Livreur], total: int, skip: int, limit: int
+) -> LivreurPage:
+    return LivreurPage(
+        items=[to_livreur_response(livreur) for livreur in items],
+        total=total,
+        skip=skip,
+        limit=limit,
     )

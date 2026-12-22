@@ -1,4 +1,9 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+DestinataireSortField = Literal["id", "nom", "prenom", "email"]
+SortOrder = Literal["asc", "desc"]
 
 
 class DestinataireBase(BaseModel):
@@ -23,5 +28,13 @@ class DestinataireUpdate(BaseModel):
 
 class DestinataireResponse(DestinataireBase):
     id: int
+    user_id: int | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class DestinatairePage(BaseModel):
+    items: list[DestinataireResponse]
+    total: int
+    skip: int
+    limit: int

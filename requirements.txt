@@ -13,6 +13,8 @@ fastapi==0.168.1
 fastapi-cli==0.0.34
 fastapi-cloud-cli==0.29.2
 fastar==0.12.0
+bcrypt<4.1
+passlib[bcrypt]==1.7.4
 googleapis-common-protos==1.76.0
 h11==0.16.0
 httpcore==1.0.9
@@ -46,6 +48,7 @@ pydantic_core==2.50.5
 Pygments==2.21.0
 pytest==9.2.0
 python-dotenv==1.2.4
+python-jose[cryptography]>=3.3.0,<4.0
 python-multipart==0.0.34
 PyYAML==6.0.4
 requests==2.34.2
