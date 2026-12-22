@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     LLM_API_URL: str
     LLM_API_KEY: str
+    LLM_MODEL: str
     LLM_TIMEOUT_SECONDS: float = 15.0
 
     UPLOAD_DIR: str = "uploads/preuves"

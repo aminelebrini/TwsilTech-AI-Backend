@@ -34,6 +34,7 @@ TawsilTech AI est un système de gestion des livraisons (SDMS). Le backend expos
 - Gestion des clients, destinataires, colis, livreurs et zones.
 - Affectation des colis et mise à jour de leur statut.
 - Consultation du suivi et de l'historique des colis.
+- Endpoint de chatbot connecté à un fournisseur compatible avec l'API OpenAI Chat Completions.
 - API REST documentée automatiquement avec FastAPI.
 - Accès à PostgreSQL et gestion du schéma avec Alembic.
 
@@ -79,7 +80,7 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Modifiez `.env` et renseignez au minimum une URL PostgreSQL valide, une `SECRET_KEY` d'au moins 32 caractères, ainsi que `LLM_API_URL` et `LLM_API_KEY`. Les paramètres et valeurs d'exemple sont décrits dans [.env.example](.env.example).
+Modifiez `.env` et renseignez au minimum une URL PostgreSQL valide, une `SECRET_KEY` d'au moins 32 caractères, ainsi que `LLM_API_URL`, `LLM_API_KEY` et `LLM_MODEL`. L'URL doit pointer vers un endpoint compatible avec Chat Completions. Les paramètres et valeurs d'exemple sont décrits dans [.env.example](.env.example).
 
 Appliquez les migrations puis lancez l'API :
 
@@ -119,7 +120,7 @@ FastAPI génère les pages de documentation à partir des routes disponibles :
 - **Swagger UI :** [`/docs`](http://localhost:8000/docs)
 - **ReDoc :** [`/redoc`](http://localhost:8000/redoc)
 
-Les principales ressources de l'API comprennent `/auth`, `/clients`, `/destinataires`, `/colis`, `/historique`, `/zones` et `/livreur`.
+Les principales ressources de l'API comprennent `/auth`, `/chatbot`, `/clients`, `/destinataires`, `/colis`, `/historique`, `/zones` et `/livreur`.
 
 ## Structure du backend
 
